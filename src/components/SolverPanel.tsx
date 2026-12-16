@@ -15,29 +15,36 @@ interface SolverPanelProps {
 
 const Container = styled.section`
   width: 100%;
-  padding: 18px 0;
-  margin-bottom: 16px;
-  border-top: 1px solid ${theme.colors.border};
-  h2 { font-size: 1rem; margin-bottom: 8px; }
-  p { font-size: 0.85rem; line-height: 1.6; color: ${theme.colors.textLight}; }
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  h2 { font-size: 1.15rem; margin-bottom: 8px; }
+  strong { color: ${theme.colors.primary}; }
+  p { font-size: 0.9rem; line-height: 1.65; color: ${theme.colors.textLight}; }
+  p + p { margin-top: 6px; }
+  [role="status"]:not(:empty) {
+    border-top: 1px solid ${theme.colors.border};
+    margin-top: 20px;
+    padding-top: 16px;
+  }
 `
 const Actions = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 16px;
 `
 const Button = styled.button<{ $primary?: boolean }>`
   flex: 1 1 140px;
   min-height: 48px;
   padding: 12px;
-  border: 1px solid ${theme.colors.primary};
+  border: 1px solid ${props => props.$primary ? theme.colors.primary : theme.colors.shelterDark};
   border-radius: 8px;
   background: ${props => props.$primary ? theme.colors.primary : 'transparent'};
-  color: ${props => props.$primary ? '#fff' : theme.colors.primary};
+  color: ${props => props.$primary ? theme.colors.background : theme.colors.primary};
   font-size: 0.9rem;
   font-weight: 600;
-  &:hover:not(:disabled) { background: ${theme.colors.backgroundAlt}; color: ${theme.colors.primary}; }
+  &:hover:not(:disabled) { border-color: ${theme.colors.primary}; background: ${props => props.$primary ? theme.colors.primaryLight : theme.colors.backgroundAlt}; }
   &:disabled { opacity: 0.5; cursor: default; }
 `
 
@@ -142,20 +149,24 @@ export function SolverPanel({ state, timeline, activeId, onOpen, onCompare }: So
 
   return (
     <Container aria-label="추천 경로 탐색" onKeyDown={event => event.stopPropagation()}>
-      <h2>앞으로 10레벨 도와주기</h2>
-      <p>현재 레벨 {state.level} → 목표 레벨 {Math.min(3999, state.level + 10)}. 찾은 경로는 별도 추천 전략에 저장하고, 시작 위치에서 한 수씩 따라갈 수 있어요.</p>
-      <p>약 12초 안에서 경로를 탐색하며 10레벨 도달은 보장하지 않아요.</p>
+      <h2>레벨 {state.level}에서 <strong>레벨 {Math.min(3999, state.level + 10)}</strong>까지</h2>
+      {state.level >= 3999 ? <p>마지막 레벨에 도착했어요.</p> : <>
+        <p>지금 위치에서 약 12초 동안 길을 찾아요. 목표에 못 미쳐도 다음 레벨에 도달한 경로는 별도 전략으로 저장해요.</p>
+        <p>추천 전략을 열면 한 수씩 따라갈 수 있어요.</p>
+      </>}
       <Actions>
-        <Button $primary type="button" disabled={running || !activeId || state.level >= 3999} onClick={start}>10레벨 도와주기</Button>
+        <Button $primary={!outcome?.strategyId} type="button" disabled={running || !activeId || state.level >= 3999} onClick={start}>{running ? '경로 탐색 중…' : outcome ? '다시 탐색' : '10레벨 도와주기'}</Button>
         {running && <Button type="button" onClick={cancel}>탐색 중지</Button>}
       </Actions>
       <div role="status" aria-live="polite">
-        {running && progress && <p>레벨 {progress.startLevel}에서 탐색 중 · 레벨 {progress.bestLevel} 도달 경로 발견 / 목표 {progress.targetLevel}</p>}
+        {running && progress && <p>레벨 {progress.startLevel}에서 출발해 지금까지 <strong>레벨 {progress.bestLevel}</strong>에 도달했어요. 목표는 레벨 {progress.targetLevel}이에요.</p>}
         {message && <p>{message}</p>}
         {outcome && <>
-          <p>{outcome.originName}에서 시작한 결과: 레벨 {outcome.result.bestLevel}까지 {outcome.result.moves.length}수 경로를 찾았습니다.</p>
-          <p>{outcome.result.status === 'target' ? '목표 레벨 도달 경로를 찾았어요.' : '탐색 범위 안에서 찾은 결과입니다. 더 좋은 경로가 있을 수 있어요.'}</p>
-          {!outcome.strategyId && <p>다음 레벨 도달 경로를 찾지 못했습니다. 다른 턴으로 돌아가 다시 탐색해 보세요.</p>}
+          <p>{outcome.originName}에서 출발</p>
+          {outcome.strategyId ? <>
+            <p><strong>레벨 {outcome.result.bestLevel}까지 {outcome.result.moves.length}수</strong> 경로를 찾았어요.</p>
+            <p>{outcome.result.status === 'target' ? '목표 레벨에 도달했어요.' : '목표까지 닿지 못해 찾은 구간만 저장했어요.'}</p>
+          </> : <p>다음 레벨로 가는 길을 찾지 못했어요. 다른 턴에서 다시 탐색해 보세요.</p>}
         </>}
       </div>
       {outcome?.strategyId && <Actions>

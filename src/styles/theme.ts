@@ -1,67 +1,63 @@
+const landscape = '(orientation: landscape) and (min-width: 540px) and (max-height: 630px)'
+const stacked = '799px'
+
 export const theme = {
+  media: {
+    landscape,
+    compact: `(max-width: ${stacked}), ${landscape}`,
+  },
   colors: {
-    primary: '#75462f',
-    primaryLight: '#906044',
-    success: '#4caf50',
-    successDark: '#2e7d32',
-    successLight: '#e8f5e9',
-    warning: '#ff9800',
-    warningDark: '#f57c00',
-    warningLight: '#fff8e1',
-    danger: '#c62828',
-    dangerLight: '#ffebee',
-    info: '#1976d2',
-    infoLight: '#e3f2fd',
+    primary: '#f5d391',
+    primaryLight: '#ffebbd',
+    success: '#84e3cf',
+    successDark: '#abe8d9',
+    successLight: '#183a42',
+    warning: '#ffc768',
+    warningDark: '#ffda8a',
+    warningLight: '#42311f',
+    danger: '#ffac9e',
+    dangerLight: '#432635',
+    info: '#a7d7ff',
+    infoLight: '#1e3855',
 
-    shelter: '#e8e0d5',
-    shelterDark: '#d4c8b8',
-    roman: '#fff8e1',
-    romanBorder: '#ffcc80',
+    shelter: '#243957',
+    shelterDark: '#415571',
+    roman: '#3e526e',
+    romanBorder: '#91a6bd',
+    romanI: '#ffedbe',
+    romanV: '#9de8da',
+    romanX: '#efbba4',
+    romanL: '#c0e7a5',
+    romanC: '#a1d8ff',
+    romanD: '#d5c3ff',
+    romanM: '#f1afdb',
 
-    // 로마숫자 무지개색 (I, V, X, L, C, D, M)
-    romanI: '#b6322c',  // 빨강
-    romanV: '#975000',  // 주황
-    romanX: '#806400',  // 노랑
-    romanL: '#35723c',  // 초록
-    romanC: '#2466a1',  // 파랑
-    romanD: '#5e35b1',  // 남색
-    romanM: '#8e24aa',  // 보라
-
-    text: '#302b26',
-    textLight: '#635b51',
-    textMuted: '#71665b',
-    textDisabled: '#756b60',
-
-    background: '#faf7f2',
-    backgroundAlt: '#f2ede5',
-    border: '#e8e0d5',
-    borderDark: '#d0dce8',
-
-    player: '#8b4513',
-    playerGlow: 'rgba(139, 69, 19, 0.4)',
-
-    autoSlot: '#607d8b',
-    autoSlotBg: '#eceff1',
+    text: '#fff6e5',
+    textLight: '#d3ddec',
+    textMuted: '#a7bad2',
+    textDisabled: '#8597ae',
+    background: '#0b162c',
+    backgroundAlt: '#182b46',
+    border: '#344863',
+    borderDark: '#253751',
+    player: '#f6c16a',
+    autoSlot: '#bad3ed',
+    autoSlotBg: '#14253b',
   },
-
   sizes: {
-    cellMobile: '36px',
-    cellTablet: '42px',
-    cellDesktop: '48px',
-    gridGap: '3px',
-    borderRadius: '8px',
-    borderRadiusSmall: '4px',
+    gridGap: '2px',
+    borderRadius: '10px',
+    borderRadiusSmall: '5px',
   },
-
   breakpoints: {
     mobile: '400px',
     tablet: '500px',
+    stacked,
   },
-
   shadows: {
-    small: '0 2px 4px rgba(0,0,0,0.1)',
-    medium: '0 2px 8px rgba(0,0,0,0.15)',
-    large: '0 4px 12px rgba(0,0,0,0.2)',
+    small: '0 3px 8px #02081255',
+    medium: '0 6px 20px #02081266',
+    large: '0 16px 48px #02081280',
   },
 }
 

@@ -23,7 +23,7 @@ export function useKeyboard({
   onLoadSlot,
 }: UseKeyboardProps) {
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if (!enabled) return
+    if (!enabled || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return
     // 입력 필드에서는 무시
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
       || e.target instanceof HTMLSelectElement || e.target instanceof HTMLElement && e.target.isContentEditable) {
@@ -53,9 +53,10 @@ export function useKeyboard({
     }
 
     // 슬롯 1-3
-    if (e.key >= '1' && e.key <= '3') {
+    const digit = /^Digit[1-3]$/.test(e.code) ? e.code.slice(-1) : e.key
+    if (/^[1-3]$/.test(digit)) {
       e.preventDefault()
-      const slotId = parseInt(e.key, 10) - 1
+      const slotId = Number(digit) - 1
       if (e.shiftKey) {
         onSaveSlot(slotId, 'manual')
       } else {

@@ -15,7 +15,7 @@ interface GameGridProps {
 
 const GridWrapper = styled.div`
   position: relative;
-  margin: 0 0 20px;
+  margin: 0 0 12px;
 `
 
 const GridContainer = styled.div<{ $size: number; $fluid: boolean }>`
@@ -82,8 +82,6 @@ export function GameGrid({ state, onMove, camera, readOnly = false, fluid = fals
         {cells.map(cell => (
           <GridCell
             key={cell.key}
-            x={cell.x}
-            y={cell.y}
             tile={cell.tile}
             isPlayer={cell.isPlayer}
             isValidMove={cell.isValidMove}

@@ -1,111 +1,19 @@
 import styled from 'styled-components'
-import { theme } from '../styles/theme'
-import { fadeIn } from '../styles/animations'
+import { GameDialog } from './GameDialog'
+import { Icon } from './Icon'
 
-interface HelpModalProps {
-  isOpen: boolean
-  onClose: () => void
-}
-
-const Overlay = styled.div<{ $isOpen: boolean }>`
-  display: ${props => props.$isOpen ? 'flex' : 'none'};
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-  animation: ${fadeIn} 0.2s ease;
-`
-
-const Content = styled.div`
-  background: #fff;
-  border-radius: ${theme.sizes.borderRadius};
-  padding: 20px;
-  max-width: 400px;
-  width: 90%;
-  max-height: 80vh;
-  overflow-y: auto;
-  position: relative;
-  box-shadow: ${theme.shadows.large};
-`
-
-const CloseButton = styled.button`
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: ${theme.colors.backgroundAlt};
-  border: 1px solid ${theme.colors.border};
-  font-size: 1.2rem;
-  color: ${theme.colors.textMuted};
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: ${theme.colors.dangerLight};
-    color: ${theme.colors.danger};
-  }
-`
-
-const Title = styled.h2`
-  margin: 0 0 15px 0;
-  color: ${theme.colors.primary};
-  font-size: 1.3rem;
-`
-
-const Body = styled.div`
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: ${theme.colors.text};
-
-  p {
-    margin: 8px 0;
-  }
-
-  hr {
-    border: none;
-    border-top: 1px solid ${theme.colors.border};
-    margin: 12px 0;
-  }
-
-  strong {
-    color: ${theme.colors.primary};
-  }
-`
-
-const RomanExample = styled.span`
-  font-weight: bold;
-  color: ${theme.colors.primary};
-  background: ${theme.colors.warningLight};
-  padding: 2px 6px;
-  border-radius: 4px;
-`
-
-const UpdateInfo = styled.section`
-  margin-bottom: 20px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid ${theme.colors.border};
-  font-size: 0.8rem;
-  line-height: 1.6;
-  color: ${theme.colors.textLight};
-
-  h3 {
-    color: ${theme.colors.text};
-    font-size: 0.95rem;
-    margin-bottom: 6px;
-  }
-
-  p + p { margin-top: 6px; }
-  time { font-variant-numeric: tabular-nums; }
+const Guide = styled.div`
+  color: var(--mist);
+  font-size: .91rem;
+  line-height: 1.7;
+  strong, h3 { color: var(--ivory); }
+  h3 { font-size: 1rem; margin: 22px 0 6px; }
+  p + p { margin-top: 8px; }
+  a { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
+  details { font-size: .82rem; color: var(--muted); border-top: 1px solid var(--line); }
+  summary { display: list-item; padding: 12px 0; min-height: 44px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: .86rem; }
+  dt { font-weight: 600; color: var(--gold); }
 `
 
 const builtAt = new Intl.DateTimeFormat('ko-KR', {
@@ -114,44 +22,35 @@ const builtAt = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',
 }).format(new Date(__BUILD_INFO__.builtAt))
 
-export function HelpModal({ isOpen, onClose }: HelpModalProps) {
-  const handleOverlayClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      onClose()
-    }
-  }
-
+export function HelpModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   return (
-    <Overlay $isOpen={isOpen} onClick={handleOverlayClick}>
-      <Content>
-        <CloseButton onClick={onClose}>&times;</CloseButton>
-        <Title>3999 안내</Title>
-        <UpdateInfo aria-labelledby="update-info-title">
-          <h3 id="update-info-title">업데이트 정보</h3>
+    <GameDialog open={isOpen} title="게임 방법" onClose={onClose}>
+      <Guide>
+        <p><strong>로마 숫자를 순서대로 밟고 빈칸으로 돌아오세요.</strong> 레벨 4의 목표는 IV입니다. I와 V를 차례로 밟은 뒤 빈칸에 도착하면 레벨 5가 됩니다.</p>
+        <h3>타일을 아끼는 법</h3>
+        <p>금색 칸이 내 위치입니다. 화살표가 있는 빈칸으로 이동하면 타일 하나를 써서 다음 글자를 놓습니다. 이미 놓인 글자를 다시 밟으면 타일이 들지 않아요.</p>
+        <p>마지막 글자를 밟은 뒤에는 빈칸이 쉼터가 됩니다. 쉼터에 도착하면 타일 하나를 얻습니다.</p>
+        <h3>다른 길 시도하기</h3>
+        <p>타임라인에서 이전 수로 돌아가 다른 곳으로 이동하면 새 전략이 생깁니다. 상단의 전략 이름을 눌러 전략을 바꾸거나 두 경로를 비교할 수 있어요. 비교 중에는 원래 기록이 유지됩니다.</p>
+        <p>경로 추천은 현재 위치에서 약 12초 동안 최대 10레벨 앞까지 탐색합니다. 도달이나 최적 경로는 보장하지 않아요. 추천 전략을 열면 한 수씩 따라갈 수 있습니다.</p>
+        <h3>조작과 단축키</h3>
+        <dl>
+          <dt>이동</dt><dd>칸 누르기, 방향키 또는 WASD</dd>
+          <dt>화면 이동</dt><dd>보드 드래그 또는 보드에 초점을 두고 Shift + 방향키</dd>
+          <dt>확대·축소</dt><dd>마우스 휠 또는 두 손가락</dd>
+          <dt>한 수 이동</dt><dd>Z 되돌리기, Y 다시 실행</dd>
+          <dt>레벨 이동</dt><dd>Shift + Z 또는 Shift + Y</dd>
+          <dt>수동 슬롯</dt><dd>1~3 불러오기, Shift + 1~3 저장</dd>
+        </dl>
+        <a href="./docs/index.html"><Icon name="book" size={17} />문서 · 탐색 방법</a>
+        <details>
+          <summary>업데이트 정보</summary>
+          <a href="https://github.com/xbfld" target="_blank" rel="noopener noreferrer">Made by @xbfld</a>
           <p>버전 {__BUILD_INFO__.version} · 빌드 {__BUILD_INFO__.commit}</p>
-          <p>생성 시각: <time dateTime={__BUILD_INFO__.builtAt}>{builtAt}</time> (한국 시간)</p>
-          <p>추천 경로 탐색에서 이동·회전·반전으로 같은 보드의 중복을 제거합니다. 찾은 경로는 원래 좌표와 방향 그대로 재생됩니다.</p>
-          <p>빌드 번호와 생성 시각으로 지금 보고 있는 배포본을 구분할 수 있습니다.</p>
-        </UpdateInfo>
-        <Title as="h3">게임 방법</Title>
-        <Body>
-          <p><strong>10레벨 도움:</strong> 현재 턴에서 시작해 약 12초 안에서 경로를 찾습니다. 목표에 못 미치면 찾은 범위만 표시하며, 도달 불가능이나 최적 경로를 보장하지 않습니다. 추천 전략을 열면 다음 방향과 ‘추천 한 수 따라가기’로 진행할 수 있습니다.</p>
-          <hr />
-          <p><strong>전략 탐색:</strong> 레벨과 턴을 되짚어 다른 수를 두세요. 새 전략을 열어도 기존 기록과 각 전략에서 보던 위치는 남습니다.</p>
-          <p><strong>전략 비교:</strong> 같은 레벨 시작점이나 처음 다른 수에서 보드를 비교하세요. 모바일은 A/B 전환, 넓은 화면은 나란히 보기를 지원합니다. 비교 중 탐색은 플레이 기록을 바꾸지 않습니다.</p>
-          <hr />
-          <p><strong>목표:</strong> 로마숫자 퀘스트를 완료하며 최대한 높은 레벨 달성</p>
-          <hr />
-          <p><strong>퀘스트:</strong> 로마숫자를 순서대로 밟고 쉼터(빈칸)로 돌아가기</p>
-          <p>예: 레벨 4 = <RomanExample>IV</RomanExample> → I 밟고 → V 밟고 → 쉼터 도착</p>
-          <hr />
-          <p><strong>타일:</strong> 퀘스트 중 빈칸을 밟으면 다음 글자가 자동 배치됨</p>
-          <p>(로마숫자 타일을 밟을 때는 소모 없음, 빈칸일 때만 아이템 1개 소모)</p>
-          <p><strong>레벨업:</strong> 쉼터 도착 시 레벨업 + 타일 아이템 1개 획득</p>
-          <hr />
-          <p><strong>팁:</strong> 타일을 효율적으로 재사용하세요!</p>
-        </Body>
-      </Content>
-    </Overlay>
+          <p><time dateTime={__BUILD_INFO__.builtAt}>{builtAt}</time> (한국 시간)에 생성한 배포본입니다.</p>
+          <p>경로 탐색은 이동·회전·반전으로 같은 보드의 중복을 제거합니다. 찾은 경로는 원래 좌표와 방향으로 재생됩니다.</p>
+        </details>
+      </Guide>
+    </GameDialog>
   )
 }
