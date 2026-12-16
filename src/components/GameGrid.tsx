@@ -82,8 +82,6 @@ export function GameGrid({ state, onMove, camera, readOnly = false, fluid = fals
         {cells.map(cell => (
           <GridCell
             key={cell.key}
-            x={cell.x}
-            y={cell.y}
             tile={cell.tile}
             isPlayer={cell.isPlayer}
             isValidMove={cell.isValidMove}

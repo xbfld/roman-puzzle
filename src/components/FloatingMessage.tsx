@@ -1,66 +1,24 @@
-import { useEffect, useState } from 'react'
 import styled from 'styled-components'
-import { theme } from '../styles/theme'
-import { levelUpFloat, messageFloat } from '../styles/animations'
 
-interface FloatingMessageProps {
-  message: string | null
-  type?: 'levelUp' | 'message'
-}
-
-const LevelUpText = styled.div`
+const Toast = styled.p`
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 2.5rem;
-  font-weight: bold;
-  color: ${theme.colors.success};
-  text-shadow: 0 2px 10px rgba(76, 175, 80, 0.5);
-  pointer-events: none;
-  z-index: 100;
-  animation: ${levelUpFloat} 1.5s ease-out forwards;
-`
-
-const MessageText = styled.div`
-  position: fixed;
-  top: 40%;
+  bottom: max(24px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  font-size: 1rem;
-  font-weight: 500;
-  color: ${theme.colors.text};
-  background: rgba(255, 255, 255, 0.95);
-  padding: 8px 16px;
-  border-radius: ${theme.sizes.borderRadius};
-  box-shadow: ${theme.shadows.medium};
+  width: max-content;
+  max-width: 90vw;
+  color: var(--navy);
+  background: var(--gold);
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: .92rem;
+  font-weight: 700;
+  box-shadow: 0 6px 20px #0107144d;
   pointer-events: none;
-  z-index: 100;
-  animation: ${messageFloat} 1s ease-out forwards;
+  z-index: 5;
 `
 
-export function FloatingMessage({ message, type = 'message' }: FloatingMessageProps) {
-  const [visible, setVisible] = useState(false)
-  const [displayMessage, setDisplayMessage] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (message) {
-      setDisplayMessage(message)
-      setVisible(true)
-
-      const timer = setTimeout(() => {
-        setVisible(false)
-      }, type === 'levelUp' ? 1500 : 1000)
-
-      return () => clearTimeout(timer)
-    }
-  }, [message, type])
-
-  if (!visible || !displayMessage) return null
-
-  if (type === 'levelUp') {
-    return <LevelUpText>{displayMessage}</LevelUpText>
-  }
-
-  return <MessageText>{displayMessage}</MessageText>
+export function FloatingMessage({ message }: { message: string | null }) {
+  if (!message || /^Level \d+!$/.test(message)) return null
+  return <Toast role="status">{message}</Toast>
 }

@@ -17,56 +17,45 @@ interface StrategyPanelProps {
 
 const Container = styled.section`
   width: 100%;
-  margin: 0 0 20px;
-  padding: 18px 0;
-  border-block: 1px solid ${theme.colors.border};
+  margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 `
 const Heading = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin-bottom: 8px;
   h2 { font-size: 1rem; }
-  p { margin-top: 4px; font-size: 0.8rem; color: ${theme.colors.textMuted}; }
-  > div { min-width: 0; overflow-wrap: anywhere; }
 `
 const Button = styled.button<{ $selected?: boolean }>`
-  min-height: 48px;
-  padding: 10px 12px;
+  min-height: 44px;
+  padding: 8px 12px;
   border: 1px solid ${props => props.$selected ? theme.colors.primary : theme.colors.shelterDark};
   border-radius: 8px;
   background: ${props => props.$selected ? theme.colors.primary : 'transparent'};
-  color: ${props => props.$selected ? '#fff' : theme.colors.primary};
+  color: ${props => props.$selected ? theme.colors.background : theme.colors.primary};
+  font-size: 0.875rem;
   font-weight: 600;
   flex-shrink: 0;
-  &:hover:not(:disabled) { background: ${theme.colors.backgroundAlt}; color: ${theme.colors.primary}; }
+  &:hover:not(:disabled) { border-color: ${theme.colors.primary}; background: ${props => props.$selected ? theme.colors.primaryLight : theme.colors.backgroundAlt}; }
   &:disabled { opacity: 0.5; cursor: default; }
-`
-const Details = styled.details`
-  margin-top: 14px;
-  summary { min-height: 48px; padding: 13px 0; cursor: pointer; font-weight: 600; }
-  summary:focus-visible { outline: 2px solid ${theme.colors.primary}; outline-offset: 2px; }
 `
 const Hint = styled.p`
   margin-bottom: 12px;
   color: ${theme.colors.textMuted};
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   line-height: 1.6;
 `
 const List = styled.ul`
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 480px;
-  overflow-y: auto;
-  padding: 2px;
+  border-bottom: 1px solid ${theme.colors.border};
 `
 const Row = styled.li<{ $active: boolean; $depth: number }>`
-  margin-left: ${props => Math.min(props.$depth, 3) * 10}px;
-  padding: 12px;
-  border: 1px solid ${props => props.$active ? theme.colors.primary : theme.colors.border};
-  border-radius: 6px;
+  padding: 12px 8px 12px ${props => 8 + Math.min(props.$depth, 3) * 10}px;
+  border-top: 1px solid ${theme.colors.border};
   background: ${props => props.$active ? theme.colors.backgroundAlt : 'transparent'};
 `
 const Select = styled.button`
@@ -74,11 +63,14 @@ const Select = styled.button`
   min-height: 48px;
   text-align: left;
   background: transparent;
+  color: ${theme.colors.text};
+  &[aria-current] strong { color: ${theme.colors.primary}; }
+  &:hover strong { text-decoration: underline; text-underline-offset: 4px; }
   strong { display: block; overflow-wrap: anywhere; line-height: 1.5; font-size: 0.95rem; }
   span { display: block; color: ${theme.colors.textLight}; font-size: 0.8rem; margin-top: 4px; line-height: 1.5; }
 `
 const Origin = styled.p`
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
   color: ${theme.colors.textMuted};
@@ -88,7 +80,7 @@ const Actions = styled.div`
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  button { font-size: 0.8rem; flex: 1; }
+  button { font-size: 0.82rem; flex: 1 0 auto; padding-inline: 8px; }
 `
 const Rename = styled.form`
   display: flex;
@@ -110,7 +102,7 @@ const Rename = styled.form`
   }
 `
 const ErrorText = styled.p`
-  margin-top: 10px;
+  margin-bottom: 10px;
   color: ${theme.colors.danger};
   font-size: 0.85rem;
   line-height: 1.6;
@@ -127,7 +119,6 @@ const sourceLabels = { manual: '직접 플레이', import: '기존 세이브', a
 export function StrategyPanel({ strategies, activeId, error, onSelect, onRename, onTogglePin, onToggleCollapse, onCompare }: StrategyPanelProps) {
   const [editing, setEditing] = useState<string | null>(null)
   const [name, setName] = useState('')
-  const active = strategies.find(strategy => strategy.id === activeId)
   const visible = useMemo(() => {
     const result: { strategy: Strategy; depth: number }[] = []
     const seen = new Set<string>()
@@ -161,53 +152,50 @@ export function StrategyPanel({ strategies, activeId, error, onSelect, onRename,
   return (
     <Container aria-label="전략 탐색" onKeyDown={event => event.stopPropagation()}>
       <Heading>
-        <div>
-          <h2>{active?.name ?? '전략 탐색'}</h2>
-          <p>{active ? `현재 ${location(active.timeline)}` : '첫 이동부터 전략이 자동으로 보존돼요.'}</p>
-        </div>
+        <h2>전략 목록 · {strategies.length}개</h2>
         <Button type="button" onClick={onCompare} disabled={strategies.length < 2}>두 전략 비교</Button>
       </Heading>
       {error && <ErrorText role="alert">{error}</ErrorText>}
-      <Details>
-        <summary>전략 목록 · {strategies.length}개</summary>
-        <Hint>과거에서 다른 수를 두면 새 가지가 생겨요. 원래 경로와 보던 위치는 그대로 남아요. 가지를 접어도 고정한 전략과 현재 전략은 보여요.</Hint>
-        <List>
-          {visible.map(({ strategy, depth }) => {
-            const parent = strategies.find(item => item.id === strategy.parentId)
-            const hasChildren = strategies.some(item => item.parentId === strategy.id)
-            return (
-              <Row key={strategy.id} $active={strategy.id === activeId} $depth={depth}>
-                <Select type="button" aria-current={strategy.id === activeId ? 'true' : undefined} onClick={() => onSelect(strategy.id)}>
-                  <strong>{strategy.pinned ? '고정 · ' : ''}{strategy.name}{strategy.id === activeId ? ' · 현재 전략' : ''}</strong>
-                  <span>최고 레벨 {strategy.timeline.levelUpIndices.length} · 현재 {location(strategy.timeline)}</span>
-                </Select>
-                <Origin>{sourceLabels[strategy.source]} · {parent ? `${parent.name}의 ${location(parent.timeline, strategy.forkIndex)}에서 분기` : '시작 경로'}</Origin>
-                <Actions>
-                  <Button type="button" aria-pressed={strategy.pinned} onClick={() => onTogglePin(strategy.id)}>{strategy.pinned ? '고정 해제' : '고정'}</Button>
-                  <Button type="button" onClick={() => { setEditing(strategy.id); setName(strategy.name) }}>이름 변경</Button>
-                  {hasChildren && <Button type="button" aria-expanded={!strategy.collapsed} onClick={() => onToggleCollapse(strategy.id)}>{strategy.collapsed ? '가지 펼치기' : '가지 접기'}</Button>}
-                </Actions>
-                {editing === strategy.id && (
-                  <Rename onKeyDown={event => {
-                    event.stopPropagation()
-                    if (event.key === 'Escape') setEditing(null)
-                  }} onSubmit={event => {
+      <Hint>이전 턴에서 다른 수를 두면 새 전략이 생겨요. 원래 전략은 그대로 남아요.</Hint>
+      <List>
+        {visible.map(({ strategy, depth }) => {
+          const parent = strategies.find(item => item.id === strategy.parentId)
+          const hasChildren = strategies.some(item => item.parentId === strategy.id)
+          return (
+            <Row key={strategy.id} $active={strategy.id === activeId} $depth={depth}>
+              <Select type="button" aria-current={strategy.id === activeId ? 'true' : undefined} onClick={() => onSelect(strategy.id)}>
+                <strong>{strategy.pinned ? '고정 · ' : ''}{strategy.name}{strategy.id === activeId ? ' · 현재 전략' : ''}</strong>
+                <span>최고 레벨 {strategy.timeline.levelUpIndices.length} · 현재 {location(strategy.timeline)}</span>
+              </Select>
+              <Origin>{sourceLabels[strategy.source]} · {parent ? `${parent.name}의 ${location(parent.timeline, strategy.forkIndex)}에서 분기` : '시작 경로'}</Origin>
+              <Actions>
+                <Button type="button" $selected={strategy.pinned} aria-pressed={strategy.pinned} onClick={() => onTogglePin(strategy.id)}>{strategy.pinned ? '고정 해제' : '고정'}</Button>
+                <Button type="button" onClick={() => { setEditing(strategy.id); setName(strategy.name) }}>이름 변경</Button>
+                {hasChildren && <Button type="button" aria-expanded={!strategy.collapsed} onClick={() => onToggleCollapse(strategy.id)}>{strategy.collapsed ? '가지 펼치기' : '가지 접기'}</Button>}
+              </Actions>
+              {editing === strategy.id && (
+                <Rename onKeyDown={event => {
+                  event.stopPropagation()
+                  if (event.key === 'Escape') {
                     event.preventDefault()
-                    if (!name.trim()) return
-                    onRename(strategy.id, name.trim())
                     setEditing(null)
-                  }}>
-                    <label htmlFor={`strategy-name-${strategy.id}`}>전략 이름</label>
-                    <input id={`strategy-name-${strategy.id}`} autoFocus value={name} maxLength={80} required onChange={event => setName(event.target.value)} />
-                    <Button type="submit" disabled={!name.trim()}>저장</Button>
-                    <Button type="button" onClick={() => setEditing(null)}>취소</Button>
-                  </Rename>
-                )}
-              </Row>
-            )
-          })}
-        </List>
-      </Details>
+                  }
+                }} onSubmit={event => {
+                  event.preventDefault()
+                  if (!name.trim()) return
+                  onRename(strategy.id, name.trim())
+                  setEditing(null)
+                }}>
+                  <label htmlFor={`strategy-name-${strategy.id}`}>전략 이름</label>
+                  <input id={`strategy-name-${strategy.id}`} autoFocus value={name} maxLength={80} required onChange={event => setName(event.target.value)} />
+                  <Button type="submit" $selected disabled={!name.trim()}>저장</Button>
+                  <Button type="button" onClick={() => setEditing(null)}>취소</Button>
+                </Rename>
+              )}
+            </Row>
+          )
+        })}
+      </List>
     </Container>
   )
 }

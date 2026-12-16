@@ -11,15 +11,36 @@ interface TimelineSliderProps {
 const Container = styled.section`
   width: 100%;
   max-width: 540px;
-  padding: 8px 0;
-  margin-bottom: 10px;
+  padding: 0;
+  @media (max-width: ${theme.breakpoints.stacked}) {
+    padding: 10px;
+    background: #09192ef2;
+    border-radius: 10px;
+    margin: 6px 0;
+  }
+  @media ${theme.media.landscape} { padding: 0 6px; background: transparent; margin: 0; }
 `
 
 const Explorer = styled.div`
   & + & {
-    margin-top: 12px;
-    padding-top: 16px;
+    margin-top: 4px;
+    padding-top: 8px;
     border-top: 1px solid ${theme.colors.border};
+  }
+  @media ${theme.media.landscape} and (max-height: 380px) {
+    display: grid;
+    grid-template-columns: 62px 1fr;
+    gap: 6px;
+    align-items: center;
+    & + & { padding-top: 2px; margin-top: 2px; }
+    > div:first-child {
+      flex-direction: column;
+      gap: 0;
+      font-size: .7rem;
+      h3 { font-size: .75rem; }
+      h3 span { display: none; }
+    }
+    p { grid-column: 1 / -1; margin-top: 0; font-size: .74rem; }
   }
 `
 
@@ -28,21 +49,21 @@ const Info = styled.div`
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 2px;
   color: ${theme.colors.textLight};
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 
   h3 {
     color: ${theme.colors.text};
-    font-size: 1rem;
+    font-size: .88rem;
     font-weight: 600;
   }
 `
 
 const Navigation = styled.div`
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
   align-items: center;
   gap: 10px;
 `
@@ -51,7 +72,7 @@ const Slider = styled.input<{ $progress: number }>`
   display: block;
   width: 100%;
   min-width: 0;
-  height: 56px;
+  height: 48px;
   margin: 0;
   -webkit-appearance: none;
   appearance: none;
@@ -100,7 +121,7 @@ const Slider = styled.input<{ $progress: number }>`
 `
 
 const SeekButton = styled.button`
-  min-height: 56px;
+  min-height: 44px;
   padding: 8px 4px;
   border: 1px solid ${theme.colors.border};
   border-radius: 8px;
@@ -119,7 +140,7 @@ const SeekButton = styled.button`
 `
 
 const Hint = styled.p`
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 0.8rem;
   color: ${theme.colors.textMuted};
 `
@@ -174,7 +195,7 @@ export function TimelineSlider({ timeline, onSeek }: TimelineSliderProps) {
       </Explorer>
       <Explorer role="group" aria-labelledby="turn-explorer-title">
         <Info>
-          <h3 id="turn-explorer-title">레벨 {level + 1} 턴 탐색</h3>
+          <h3 id="turn-explorer-title"><span>레벨 {level + 1} </span>턴 탐색</h3>
           <span>{turn} / {turnCount}턴</span>
         </Info>
         <Navigation>
@@ -193,7 +214,7 @@ export function TimelineSlider({ timeline, onSeek }: TimelineSliderProps) {
           />
           <SeekButton aria-label="다음 턴" disabled={turn === turnCount} onClick={() => seek(level, currentIndex + 1)}>다음</SeekButton>
         </Navigation>
-        <Hint>{turnCount === 0 ? '이 레벨에서 이동하면 턴 기록이 쌓여요.' : nextStart !== undefined ? '마지막 턴에는 다음 레벨 도착 지점이 표시돼요.' : '이 레벨에 기록된 턴 안에서 이동할 수 있어요.'}</Hint>
+        <Hint>{turnCount === 0 ? '이 레벨에서 이동하면 턴 기록이 쌓여요.' : nextStart !== undefined ? '마지막 턴에는 다음 레벨 도착 지점이 표시돼요.' : '다른 수를 두면 새 전략으로 남아요.'}</Hint>
       </Explorer>
     </Container>
   )
